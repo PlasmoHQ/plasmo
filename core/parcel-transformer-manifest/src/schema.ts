@@ -10,6 +10,7 @@ import type { FromSchema } from "json-schema-to-ts"
 
 import {
   validateBrowserVersion,
+  validateGeckoVersion,
   validateSemanticVersion
 } from "./validate-version"
 
@@ -547,5 +548,24 @@ export const MV2Schema = {
 } as const
 
 export type MV2Data = FromSchema<typeof MV2Schema>
+
+// Firefox loads versions Chrome rejects, so Firefox builds keep only the segment count check
+export const getManifestSchema = (
+  manifestVersion: unknown,
+  browser?: string
+) => {
+  const schema = manifestVersion === 3 ? MV3Schema : MV2Schema
+  if (browser !== "firefox" && browser !== "gecko") {
+    return schema
+  }
+
+  return {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      version: { type: "string", __validate: validateGeckoVersion }
+    }
+  } as const
+}
 
 export type ManifestData = MV2Data | MV3Data
