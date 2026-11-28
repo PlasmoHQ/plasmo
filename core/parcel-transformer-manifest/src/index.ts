@@ -22,7 +22,7 @@ import { handleLocales } from "./handle-locales"
 import { handleSandboxes } from "./handle-sandboxes"
 import { handleTabs } from "./handle-tabs"
 import { normalizeManifest } from "./normalize-manifest"
-import { MV2Schema, MV3Schema } from "./schema"
+import { getManifestSchema } from "./schema"
 import { getState, initState } from "./state"
 
 async function collectDependencies() {
@@ -89,7 +89,10 @@ export default new Transformer({
     const parsed = parse(code)
     const data = parsed.data
 
-    const schema = data.manifest_version === 3 ? MV3Schema : MV2Schema
+    const schema = getManifestSchema(
+      data.manifest_version,
+      options.env.PLASMO_BROWSER
+    )
 
     validateSchema.diagnostic(
       schema,
