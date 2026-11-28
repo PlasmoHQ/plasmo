@@ -36,6 +36,8 @@ export const isSameOrigin = (
 ): req is PlasmoMessaging.Request =>
   !req.__internal &&
   event.source === globalThis.window &&
+  typeof event.data === "object" &&
+  event.data !== null &&
   event.data.name === req.name &&
   (req.relayId === undefined || event.data.relayId === req.relayId)
 

@@ -96,6 +96,14 @@ describe("sendViaRelay", () => {
 
     sendViaRelay(req, port).then((res) => (response = res))
   })
+
+  test("ignores messages with non-object data", () => {
+    sendViaRelay(req, port)
+
+    for (const data of [null, undefined, "hello", 42]) {
+      expect(() => port.postMessage(data)).not.toThrow()
+    }
+  })
 })
 
 describe("relay", () => {
@@ -148,5 +156,28 @@ describe("relay", () => {
     })
 
     port.postMessage(mockedReq)
+  })
+
+  test("ignores messages with non-object data", async () => {
+    const notCalledHandler = jest.fn((data) => Promise.resolve(data))
+    relay(req, notCalledHandler, port)
+
+    const [listener] = Array.from(port.callbacks)
+    for (const data of [null, undefined, "hello", 42]) {
+      await expect(
+        listener({ data, source: globalThis.window })
+      ).resolves.toBeUndefined()
+    }
+
+    expect(notCalledHandler).not.toBeCalled()
+  })
+
+  test("ignores primitive data even when the request has no name", () => {
+    const notCalledHandler = jest.fn((data) => Promise.resolve(data))
+    relay({} as PlasmoMessaging.Request, notCalledHandler, port)
+
+    port.postMessage(true)
+
+    expect(notCalledHandler).not.toBeCalled()
   })
 })
