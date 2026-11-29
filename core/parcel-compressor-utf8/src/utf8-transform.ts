@@ -28,7 +28,9 @@ class Utf8Transform extends Transform {
   }
 
   private transformSegment(segment: string): string {
-    return Array.from(segment)
+    // Split by UTF-16 code units so both halves of a surrogate pair are escaped
+    return segment
+      .split("")
       .map((ch) =>
         ch.charCodeAt(0) <= 0x7f
           ? ch
