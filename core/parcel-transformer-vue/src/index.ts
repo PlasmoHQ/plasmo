@@ -437,7 +437,7 @@ async function processPipeline({
             type: "js",
             uniqueKey: asset.id + "-cssRawString",
             content: `
-const styleRawString = \`${styleRawString}\`
+const styleRawString = ${JSON.stringify(styleRawString)}
 export default styleRawString
           `
           }
