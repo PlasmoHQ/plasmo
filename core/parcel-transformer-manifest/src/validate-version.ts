@@ -21,7 +21,7 @@ const validateVersion = (ver: string, maxSize = 3, name = "Browser") => {
 }
 
 export const validateSemanticVersion = (ver: string) =>
-  validateVersion(ver, 3, "Semantic")
+  validateVersion(ver, 4, "Semantic")
 
 export const validateBrowserVersion = (ver: string) =>
   validateVersion(ver, 4, "Browser")
