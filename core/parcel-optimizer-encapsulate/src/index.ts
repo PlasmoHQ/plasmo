@@ -25,8 +25,8 @@ const afterContent = ` ${problematicGlobals
   .map((n) => `globalThis.${n}`)
   .join(",")});`
 
-function getSourceMap(options: PluginOptions, map: SourceMap) {
-  if (process.env.__PLASMO_FRAMEWORK_INTERNAL_SOURCE_MAPS !== "none") {
+function getSourceMap(options: PluginOptions, map?: SourceMap | null) {
+  if (map && process.env.__PLASMO_FRAMEWORK_INTERNAL_SOURCE_MAPS !== "none") {
     const newMap = new SourceMap(options.projectRoot)
     const mapBuffer = map.toBuffer()
     const lineOffset = 1
@@ -38,16 +38,29 @@ function getSourceMap(options: PluginOptions, map: SourceMap) {
 }
 
 export default new Optimizer({
-  async optimize({ bundle, contents, map, options }) {
+  async optimize({ bundle, contents, getSourceMapReference, map, options }) {
     vLog(
       "@plasmohq/parcel-optimizer-encapsulate",
       bundle.name,
       bundle.displayName
     )
 
+    const sourceMap = getSourceMap(options, map)
+    let code = String(contents)
+
+    if (sourceMap && bundle.env.sourceMap?.inline) {
+      const reference = await getSourceMapReference(sourceMap)
+      if (reference) {
+        code = code.replace(
+          /(^|\n)\/\/# sourceMappingURL=data:[^\r\n]+(?=\r?\n?$)/,
+          (_, lineStart) => `${lineStart}//# sourceMappingURL=${reference}`
+        )
+      }
+    }
+
     return {
-      contents: `${beforeContent}\n${contents}${afterContent}`,
-      map: getSourceMap(options, map)
+      contents: `${beforeContent}\n${code}${afterContent}`,
+      map: sourceMap
     }
   }
 })

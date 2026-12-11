@@ -9,7 +9,8 @@
   "scripts": {
     "prepublishOnly": "pnpm build",
     "build": "tsup --minify --clean",
-    "dev": "tsup --sourcemap --watch"
+    "dev": "tsup --sourcemap --watch",
+    "test": "pnpm build && node --test src/inline-source-map.test.mjs"
   },
   "author": "Plasmo Corp. <foss@plasmo.com>",
   "homepage": "https://docs.plasmo.com/",
